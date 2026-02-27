@@ -1,79 +1,121 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Smart Expense Tracker via SMS
 
-# Getting Started
+A cross-platform React Native (TypeScript) app that parses bank SMS messages, tracks expenses, and manages transactions locally.
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+## Features
 
-## Step 1: Start the Metro Server
+### Onboarding & Permissions
+- Splash screen
+- Onboarding flow with SMS permission request (Android)
+- Optional biometric lock (fingerprint/face)
 
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
+### SMS Parsing
+- Reads bank SMS from inbox (Android)
+- Parses senders: AXISBK, HDFCBK, ICICIB, SBIIN, YESBNK, KOTAKB, etc.
+- Extracts: amount, type (debit/credit), date, bank name, description
+- Regex-based amount extraction
+- Stores only finance-related SMS
 
-To start Metro, run the following command from the _root_ of your React Native project:
+### Dashboard
+- Total bank balance
+- Monthly expenses
+- Last 5 transactions
+- Pie chart of category-wise spending
 
-```bash
-# using npm
-npm start
+### Manual Add Expense
+- Category dropdown (Food, Transport, Shopping, Bills, etc.)
+- Amount, date, notes
+- Formik + Yup validation
 
-# OR using Yarn
-yarn start
+### Transaction History
+- List of all transactions (manual + SMS)
+- Filter by month, category, bank
+- Search
+- Edit or delete transactions
+
+### Bonus
+- Biometric authentication
+- Export/backup transactions as JSON
+- Google Drive backup (optional, requires Web Client ID)
+- Firebase sync across devices (optional, REST-based)
+- OTP scan + bank account mapping (optional)
+
+## Tech Stack
+
+- **Framework**: React Native 0.73
+- **Language**: TypeScript
+- **SMS**: react-native-get-sms-android
+- **UI**: React Native Paper
+- **Charts**: react-native-chart-kit + react-native-svg
+- **Forms**: Formik + Yup
+- **State**: Redux Toolkit
+- **Storage**: AsyncStorage
+- **Navigation**: React Navigation v6
+
+## Project Structure
+
+```
+src/
+  components/
+  screens/
+  navigation/
+  hooks/
+  store/
+  utils/
+  services/
+    smsParser.ts
+    smsReader.ts
+  db/
+  theme/
+  types/
 ```
 
-## Step 2: Start your Application
-
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
-
-### For Android
+## Setup
 
 ```bash
-# using npm
-npm run android
-
-# OR using Yarn
-yarn android
+yarn install
+cd ios && pod install && cd ..
+yarn android   # or yarn ios
 ```
 
-### For iOS
+### Android prerequisites
+- **JDK 17** (Temurin 17 recommended)
+- Android SDK + platform-tools
+- Android emulator or physical device with USB debugging
 
-```bash
-# using npm
-npm run ios
+## Permissions
 
-# OR using Yarn
-yarn ios
-```
+**Android** (in AndroidManifest.xml):
+- READ_SMS
+- RECEIVE_SMS
+- INTERNET
+- USE_BIOMETRIC (for biometric lock)
 
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
+**Note**: iOS does not allow reading SMS due to privacy restrictions. SMS parsing works on Android only.
 
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
+## SMS Parsing Regex Logic
 
-## Step 3: Modifying your App
+Parsing lives in `src/services/smsParser.ts` and uses regexes to extract:
 
-Now that you have successfully run the app, let's modify it.
+**Amount extraction** (examples):
+- `/(?:Rs\.?|INR|₹)\s*([\d,]+(?:\.\d{2})?)/gi`
+- `/(?:debited|credited|withdrawn|deposited)\s*(?:of)?\s*(?:Rs\.?|INR|₹)?\s*([\d,]+(?:\.\d{2})?)/gi`
+- `/(?:amt|amount)\s*[:\s]\s*(?:Rs\.?|INR|₹)?\s*([\d,]+(?:\.\d{2})?)/gi`
+- `/([\d,]+(?:\.\d{2})?)\s*(?:rs|inr|rupees?)/gi`
 
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
+**Date extraction**:
+- `dd/mm/yyyy`, `dd-mm-yyyy`
+- `dd mon yyyy` (e.g., `12 Jan 2024`)
+- `yyyy/mm/dd`
 
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
+**OTP detection**:
+- OTP keywords + `\b(\d{4,8})\b` for the OTP itself
 
-## Congratulations! :tada:
+**Account suffix extraction**:
+- `a/c`, `acct`, or masked digits:
+  - `/ending\s*(\d{3,6})/i`
+  - `/(?:xx|x{2,}|[*]{2,})\s*(\d{3,6})/i`
 
-You've successfully run and modified your React Native App. :partying_face:
+## License
 
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+MIT
